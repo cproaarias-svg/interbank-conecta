@@ -78,11 +78,94 @@ function caseCard(c,t){
     <div class="progress"><div style="width:${pct(c)}%"></div></div><div class="row between small muted"><span>${pct(c)}% completado</span><span>${c.estado==='solucionado'?'Caso cerrado':'⏱ Solución '+esc(etaTexto(c))}</span></div>
   </div>`;
 }
+
+/* ===== Ilustraciones propias (SVG) ===== */
+const ILU={
+login:`<svg class="hero-ilu flota" viewBox="0 0 320 190" aria-label="Ilustración: cliente atendido desde su celular">
+  <ellipse cx="160" cy="180" rx="120" ry="8" fill="rgba(0,0,0,.12)"/>
+  <rect x="112" y="18" width="96" height="160" rx="16" fill="#123524"/><rect x="118" y="26" width="84" height="144" rx="11" fill="#fff"/>
+  <rect x="124" y="34" width="72" height="18" rx="6" fill="#00A651"/><circle cx="132" cy="43" r="4" fill="#fff"/><rect x="140" y="40" width="34" height="6" rx="3" fill="#fff" opacity=".85"/>
+  <rect x="124" y="58" width="72" height="30" rx="7" fill="#E3F5EA"/><rect x="130" y="64" width="40" height="5" rx="2.5" fill="#00843F"/><rect x="130" y="74" width="56" height="4" rx="2" fill="#9FD9B8"/><rect x="130" y="80" width="30" height="4" rx="2" fill="#9FD9B8"/>
+  <rect x="124" y="94" width="72" height="8" rx="4" fill="#EEF2F0"/><rect x="124" y="94" width="40" height="8" rx="4" fill="#00A651"/>
+  <circle cx="134" cy="116" r="7" fill="#00A651"/><path d="M130.5 116l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="160" cy="116" r="7" fill="#00A651"/><path d="M156.5 116l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="186" cy="116" r="7" fill="none" stroke="#F2A900" stroke-width="3"/>
+  <rect x="124" y="132" width="72" height="22" rx="8" fill="#00A651"/><rect x="138" y="140" width="44" height="6" rx="3" fill="#fff"/>
+  <g transform="translate(30 30)"><rect width="78" height="38" rx="12" fill="#fff"/><path d="M58 38 l10 12 l-2 -12z" fill="#fff"/><circle cx="16" cy="19" r="8" fill="#DFF5E8"/><path d="M12 19l3 3 5-6" stroke="#00843F" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="29" y="12" width="40" height="5" rx="2.5" fill="#123524"/><rect x="29" y="22" width="30" height="4" rx="2" fill="#9AA7A0"/></g>
+  <g transform="translate(220 46)"><rect width="74" height="36" rx="12" fill="#FFF6DD"/><path d="M10 36 l-8 12 l14 -12z" fill="#FFF6DD"/><text x="37" y="15" font-size="9" text-anchor="middle" fill="#9A6B00" font-family="sans-serif" font-weight="700">IBC-2026</text><text x="37" y="28" font-size="9" text-anchor="middle" fill="#9A6B00" font-family="sans-serif">tu código</text></g>
+  <g transform="translate(232 108)"><rect width="22" height="54" rx="10" fill="#123524"/><circle cx="11" cy="12" r="6" fill="#D93025" opacity=".35"/><circle cx="11" cy="27" r="6" fill="#F2A900" opacity=".35"/><circle cx="11" cy="42" r="6" fill="#00D26A"/></g>
+  <g transform="translate(52 100)"><path d="M22 0 L42 8 V24 C42 38 32 46 22 50 C12 46 2 38 2 24 V8 Z" fill="#fff"/><path d="M13 25l6 6 11-12" stroke="#00A651" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <circle cx="290" cy="30" r="4" fill="#fff" opacity=".6"/><circle cx="24" cy="150" r="5" fill="#fff" opacity=".5"/><circle cx="300" cy="170" r="3" fill="#fff" opacity=".5"/>
+</svg>`,
+hero:`<svg class="ilu" viewBox="0 0 132 110" aria-hidden="true">
+  <rect x="44" y="14" width="62" height="96" rx="12" fill="rgba(255,255,255,.95)"/><rect x="52" y="24" width="46" height="10" rx="5" fill="#00A651"/>
+  <rect x="52" y="40" width="46" height="16" rx="5" fill="#E3F5EA"/><rect x="52" y="62" width="30" height="5" rx="2.5" fill="#C9D6CF"/><rect x="52" y="71" width="40" height="5" rx="2.5" fill="#C9D6CF"/>
+  <circle cx="104" cy="22" r="16" fill="#F2A900"/><path d="M104 13v9l6 4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="40" cy="78" r="14" fill="#fff"/><path d="M33 78l5 5 9-10" stroke="#00A651" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
+canales:`<svg class="ilu" viewBox="0 0 120 100" aria-hidden="true">
+  <rect x="8" y="30" width="30" height="52" rx="7" fill="#fff"/><rect x="13" y="38" width="20" height="5" rx="2.5" fill="#F2A900"/><rect x="13" y="48" width="20" height="4" rx="2" fill="#E5D3A6"/>
+  <circle cx="92" cy="30" r="18" fill="#fff"/><path d="M84 24c0 10 6 16 16 16l3-5-6-3-3 2c-3-1-5-3-6-6l2-3-3-6z" fill="#9A6B00"/>
+  <path d="M74 66h36v22H74z" fill="#fff"/><path d="M70 66l22-14 22 14z" fill="#E5B640"/><rect x="88" y="74" width="8" height="14" fill="#E5B640"/>
+  <path d="M42 56 C56 56 58 40 70 38" stroke="#9A6B00" stroke-width="2.5" fill="none" stroke-dasharray="4 4"/><path d="M42 64 C58 66 62 76 72 76" stroke="#9A6B00" stroke-width="2.5" fill="none" stroke-dasharray="4 4"/>
+  <circle cx="54" cy="16" r="10" fill="#00A651"/><path d="M49 16l3.5 3.5 6.5-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+</svg>`,
+chat:`<svg class="ilu" viewBox="0 0 120 100" aria-hidden="true">
+  <circle cx="44" cy="46" r="26" fill="#fff"/><circle cx="44" cy="40" r="10" fill="#1565C0"/><path d="M26 64c4-10 12-14 18-14s14 4 18 14" fill="#1565C0"/>
+  <path d="M30 40a14 14 0 0 1 28 0" stroke="#0D2A55" stroke-width="3" fill="none"/><rect x="26" y="38" width="6" height="10" rx="3" fill="#0D2A55"/><rect x="56" y="38" width="6" height="10" rx="3" fill="#0D2A55"/>
+  <rect x="72" y="14" width="44" height="26" rx="10" fill="#fff"/><path d="M78 40 l-4 8 l10 -8z" fill="#fff"/><circle cx="84" cy="27" r="3" fill="#1565C0"/><circle cx="94" cy="27" r="3" fill="#1565C0"/><circle cx="104" cy="27" r="3" fill="#1565C0"/>
+  <rect x="74" y="56" width="40" height="22" rx="9" fill="#1565C0"/><rect x="80" y="63" width="28" height="4" rx="2" fill="#fff"/><rect x="80" y="70" width="18" height="4" rx="2" fill="#fff" opacity=".8"/>
+</svg>`,
+semaforo:`<svg class="ilu" viewBox="0 0 120 100" aria-hidden="true">
+  <rect x="16" y="10" width="30" height="80" rx="14" fill="#123524"/><circle cx="31" cy="28" r="9" fill="#D93025" opacity=".35"/><circle cx="31" cy="50" r="9" fill="#F2A900" opacity=".35"/><circle cx="31" cy="72" r="9" fill="#00D26A"/>
+  <rect x="58" y="22" width="56" height="58" rx="10" fill="#fff"/><rect x="66" y="32" width="40" height="6" rx="3" fill="#00843F"/>
+  <rect x="66" y="46" width="40" height="7" rx="3.5" fill="#E3F5EA"/><rect x="66" y="46" width="26" height="7" rx="3.5" fill="#00A651"/>
+  <rect x="66" y="60" width="40" height="7" rx="3.5" fill="#E3F5EA"/><rect x="66" y="60" width="14" height="7" rx="3.5" fill="#F2A900"/>
+</svg>`,
+vacio:`<svg class="empty-ilu" viewBox="0 0 150 120" aria-hidden="true">
+  <ellipse cx="75" cy="112" rx="56" ry="6" fill="#DCE7E1"/>
+  <rect x="38" y="16" width="74" height="92" rx="12" fill="#fff" stroke="#C9D6CF" stroke-width="2"/>
+  <rect x="50" y="30" width="50" height="10" rx="5" fill="#DFF5E8"/><rect x="50" y="48" width="38" height="6" rx="3" fill="#E6ECE8"/><rect x="50" y="60" width="46" height="6" rx="3" fill="#E6ECE8"/><rect x="50" y="72" width="30" height="6" rx="3" fill="#E6ECE8"/>
+  <circle cx="108" cy="84" r="18" fill="#00A651"/><path d="M108 76v16M100 84h16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+</svg>`
+};
+
+/* Personajes ilustrados (propios) */
+const PER={
+asesora:(w=64)=>`<svg width="${w}" height="${w}" viewBox="0 0 80 80" aria-label="Asesora con audífonos" style="width:${w}px;height:${w}px">
+  <circle cx="40" cy="40" r="40" fill="#E5EEFC"/>
+  <path d="M14 80c2-16 13-24 26-24s24 8 26 24z" fill="#00A651"/><path d="M33 56l7 9 7-9" fill="#fff"/>
+  <rect x="35" y="46" width="10" height="11" rx="4" fill="#E8B48F"/>
+  <path d="M22 36c0-14 8-22 18-22s18 8 18 22c0 10-2 16-4 18H26c-2-2-4-8-4-18z" fill="#3B2418"/>
+  <ellipse cx="40" cy="36" rx="13" ry="15" fill="#F2C29E"/>
+  <path d="M27 31c3-8 9-11 13-11s11 3 13 11c-6-4-14-5-26 0z" fill="#3B2418"/>
+  <circle cx="35" cy="37" r="1.8" fill="#2B1A12"/><circle cx="45" cy="37" r="1.8" fill="#2B1A12"/>
+  <path d="M35.5 43c2.5 2.5 6.5 2.5 9 0" stroke="#B4553E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <circle cx="31" cy="41" r="2.4" fill="#F4A3A3" opacity=".6"/><circle cx="49" cy="41" r="2.4" fill="#F4A3A3" opacity=".6"/>
+  <path d="M25 37a15 15 0 0 1 30 0" stroke="#123524" stroke-width="3" fill="none"/>
+  <rect x="21" y="34" width="7" height="11" rx="3.5" fill="#123524"/><rect x="52" y="34" width="7" height="11" rx="3.5" fill="#123524"/>
+  <path d="M24 45c0 6 6 8 12 8" stroke="#123524" stroke-width="2" fill="none"/><circle cx="37" cy="53" r="2.4" fill="#123524"/>
+</svg>`,
+ayuda:(w=64)=>`<svg width="${w}" height="${w}" viewBox="0 0 80 80" aria-label="Persona pidiendo ayuda" style="width:${w}px;height:${w}px">
+  <circle cx="40" cy="40" r="40" fill="#FFF3D6"/>
+  <path d="M12 80c2-15 12-23 24-23s22 8 24 23z" fill="#1565C0"/>
+  <rect x="31" y="47" width="10" height="11" rx="4" fill="#C98C64"/>
+  <ellipse cx="36" cy="37" rx="12.5" ry="14" fill="#D9A07A"/>
+  <path d="M23 34c0-11 6-16 13-16s13 5 13 15c-4-5-9-7-13-7s-9 3-13 8z" fill="#1E1E1E"/>
+  <circle cx="31.5" cy="38" r="1.8" fill="#1E1E1E"/><circle cx="40.5" cy="38" r="1.8" fill="#1E1E1E"/>
+  <path d="M32 45c2.5-1.6 5.5-1.6 8 0" stroke="#7A3E2A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M29 33.5l4-1.5M43 33.5l-4-1.5" stroke="#1E1E1E" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="45" y="58" width="12" height="18" rx="3" fill="#123524"/><rect x="47" y="60" width="8" height="13" rx="1.5" fill="#9FD9B8"/>
+  <circle cx="61" cy="20" r="12" fill="#F2A900"/><text x="61" y="26" font-size="17" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">?</text>
+  <circle cx="50" cy="31" r="2.5" fill="#F2A900"/><circle cx="46" cy="36" r="1.5" fill="#F2A900"/>
+</svg>`
+};
 const V={};
 
 /* 1 · INGRESO */
-V.login=()=>`<div class="login">
-  <div class="logo"><div class="mark" style="width:92px;height:92px;border-radius:26px">${LOGO(70)}</div><h1>INTERBANK CONECTA</h1><p>Sistema de seguimiento y continuidad<br>de atención al cliente</p></div>
+V.login=()=>`<div class="login v5">
+  <div class="logo"><div class="mark" style="width:72px;height:72px;border-radius:22px">${LOGO(54)}</div><h1>INTERBANK CONECTA</h1><p>Tu atención, sin repetir tu historia</p></div>
+  ${ILU.login}
   <div style="margin-top:auto">
     <div class="card" style="box-shadow:0 4px 14px rgba(0,0,0,.08)"><div class="row"><div class="fic">${ICON.user}</div><div><b>Soy cliente</b><div class="muted small">Registra tu inconveniente y sigue tu caso de principio a fin</div></div></div>
       <label>¿Cómo te llamas?</label><input id="f-nombre" placeholder="Escribe tu nombre" autocomplete="given-name" maxlength="40" onkeydown="if(event.key==='Enter')ingresar()">
@@ -97,25 +180,36 @@ function ingresar(){
 }
 
 /* Inicio */
+let bannerIdx=0;
+const BANNERS=[
+  {cls:'',ilu:'canales',t:'Un solo código, todos los canales',p:'Con tu pasaporte sigues tu caso por app, llamada o agencia sin volver a explicarlo.',go:"tab('list')"},
+  {cls:'b2',ilu:'chat',t:'¿Necesitas ayuda?',p:'Un asesor te orienta por chat, paso a paso. También puede llamarte.',go:'hablarAsesor()'},
+  {cls:'b3',ilu:'semaforo',t:'Tu caso, siempre vigilado',p:'El semáforo avisa si tu caso se retrasa y lo pasa a otro asesor.',go:"tab('sem')"}
+];
+function bannerHtml(){ const b=BANNERS[bannerIdx%BANNERS.length];
+  return `<div class="banner ${b.cls}" onclick="${b.go}" style="cursor:pointer"><h3>${b.t}</h3><p>${b.p}</p><p style="margin-top:8px;font-weight:700">Ver más →</p>${ILU[b.ilu]}</div>
+  <div class="dots">${BANNERS.map((_,i)=>`<span class="${i===bannerIdx%BANNERS.length?'on':''}" onclick="bannerIdx=${i};render()"></span>`).join('')}</div>`; }
+setInterval(()=>{ if(view.name==='home'&&!document.getElementById('sheet')&&!escribiendo()){ bannerIdx++; const el=document.getElementById('bannerbox'); if(el) el.innerHTML=bannerHtml(); } },6000);
 V.home=()=>{
   const cs=misCasos(), act=cs.filter(c=>c.estado!=='solucionado'), cnt={verde:0,ambar:0,rojo:0}; act.forEach(c=>cnt[semaforo(c)]++);
   const next=act.slice().sort((a,b)=>deadline(a)-deadline(b))[0], sol=cs.length-act.length;
   return topbar('Hola, '+primerNombre(),'Bienvenido(a) a Interbank Conecta')+`<main>
-  <div class="card hero"><p style="opacity:.9;font-size:13px">Solicitudes activas</p>
-    <div class="row between"><b style="font-size:34px">${act.length}</b><span class="badge" style="background:rgba(255,255,255,.2);color:#fff">${sol} solucionada${sol===1?'':'s'}</span></div></div>
+  <div class="card hero" style="min-height:118px;padding-right:140px"><p style="opacity:.9;font-size:13px;margin:0">Solicitudes activas</p>
+    <b style="font-size:40px;line-height:1.1;display:block">${act.length}</b><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">${sol} solucionada${sol===1?'':'s'}</span>${ILU.hero}</div>
   <button class="btn" onclick="go('new')">${ICON.plus} Registrar un inconveniente</button>
-  <div class="grid2 mt"><button class="quick" style="min-height:84px" onclick="hablarAsesor()"><div class="ic">💬</div>Hablar con un asesor</button><button class="quick" style="min-height:84px" onclick="go('ayuda')"><div class="ic" style="font-weight:800;font-size:20px">?</div>Necesito ayuda</button></div>
+  <div class="grid2 mt"><button class="quick" style="min-height:120px;gap:6px" onclick="hablarAsesor()">${PER.asesora(64)}<span>Hablar con un asesor</span><span class="small muted" style="font-weight:400">Chat o llamada</span></button><button class="quick" style="min-height:120px;gap:6px" onclick="go('ayuda')">${PER.ayuda(64)}<span>Necesito ayuda</span><span class="small muted" style="font-weight:400">Guía paso a paso</span></button></div>
+  <div id="bannerbox" class="mt">${bannerHtml()}</div>
   <h2 class="mt">Tu atención, conectada</h2>
-  <div class="card tap" onclick="tab('list')"><div class="row"><div class="fic">${ICON.pass}</div><div style="flex:1;min-width:0"><span class="small muted">1 · Pasaporte de atención</span><h3 style="margin:2px 0">${cs.length} pasaporte${cs.length===1?'':'s'}</h3><p class="small muted">${cs.length?'Un código único con todo tu historial.':'Se crea al registrar tu primer inconveniente.'}</p></div></div></div>
+  <div class="card tap" onclick="tab('list')"><div class="row"><div class="fic ic-ver">${ICON.pass}</div><div style="flex:1;min-width:0"><span class="small muted">1 · Pasaporte de atención</span><h3 style="margin:2px 0">${cs.length} pasaporte${cs.length===1?'':'s'}</h3><p class="small muted">${cs.length?'Un código único con todo tu historial.':'Se crea al registrar tu primer inconveniente.'}</p></div></div></div>
   <div class="farrow">↓ cada registro actualiza tus compromisos</div>
-  <div class="card tap" onclick="${next?`openCase('${next.code}','compromisos')`:`tab('list')`}"><div class="row"><div class="fic">${ICON.track}</div><div style="flex:1;min-width:0"><span class="small muted">2 · Panel de compromisos</span><h3 style="margin:2px 0">${act.length} compromiso${act.length===1?'':'s'} activo${act.length===1?'':'s'}</h3><p class="small muted">${next?`Próximo: <b class="code">${next.code}</b> · ${esc(restante(next))}`:'Sin compromisos pendientes'}</p></div></div></div>
+  <div class="card tap" onclick="${next?`openCase('${next.code}','compromisos')`:`tab('list')`}"><div class="row"><div class="fic ic-azu">${ICON.track}</div><div style="flex:1;min-width:0"><span class="small muted">2 · Panel de compromisos</span><h3 style="margin:2px 0">${act.length} compromiso${act.length===1?'':'s'} activo${act.length===1?'':'s'}</h3><p class="small muted">${next?`Próximo: <b class="code">${next.code}</b> · ${esc(restante(next))}`:'Sin compromisos pendientes'}</p></div></div></div>
   <div class="farrow">↓ los plazos los vigila el semáforo</div>
-  <div class="card tap" onclick="tab('sem')"><div class="row"><div class="fic">🚦</div><div style="flex:1;min-width:0"><span class="small muted">3 · Semáforo</span>
+  <div class="card tap" onclick="tab('sem')"><div class="row"><div class="fic ic-amb">🚦</div><div style="flex:1;min-width:0"><span class="small muted">3 · Semáforo</span>
     <div class="row" style="gap:12px;margin:6px 0;flex-wrap:wrap"><span class="row small" style="gap:4px"><span class="luz l-verde"></span><b>${cnt.verde}</b> en plazo</span><span class="row small" style="gap:4px"><span class="luz l-ambar"></span><b>${cnt.ambar}</b> riesgo</span><span class="row small" style="gap:4px"><span class="luz l-rojo"></span><b>${cnt.rojo}</b> detenido</span></div>
     <p class="small muted">Si tu caso se detiene, se alerta y se reasigna solo.</p></div></div></div>
   <div class="farrow">↺ cada alerta queda registrada en tu pasaporte</div>
   ${misCitas()}
-  <h2 class="mt">Actividad reciente</h2>${cs.slice(0,2).map(c=>caseCard(c)).join('')||`<div class="card empty"><div style="font-size:34px">🪪</div><p><b>Aún no tienes solicitudes</b></p><p class="small">Registra tu primer inconveniente y se generará tu pasaporte de atención.</p><button class="btn mt" onclick="go('new')">${ICON.plus} Registrar un inconveniente</button></div>`}
+  <h2 class="mt">Actividad reciente</h2>${cs.slice(0,2).map(c=>caseCard(c)).join('')||`<div class="card empty">${ILU.vacio}<p><b>Aún no tienes solicitudes</b></p><p class="small">Registra tu primer inconveniente y se generará tu pasaporte de atención.</p><button class="btn mt" onclick="go('new')">${ICON.plus} Registrar un inconveniente</button></div>`}
   </main>`+bottomNav('home');
 };
 
@@ -125,7 +219,7 @@ V.list=()=>{
   return topbar('Mis solicitudes','Tus pasaportes de atención')+`<main>
   <div class="chips mb">${[['todos','Todas'],['registrado','Registradas'],['proceso','En evaluación'],['espera','Pendientes'],['solucionado','Solucionadas']].map(f=>`<button class="chip ${listF===f[0]?'on':''}" onclick="listF='${f[0]}';render()">${f[1]}${f[0]!=='todos'?' ('+misCasos().filter(c=>c.estado===f[0]).length+')':''}</button>`).join('')}</div>
   <p class="small muted mb">Tu historial completo: puedes retomar cualquier caso desde la app, por teléfono o en agencia, sin volver a explicarlo.</p>
-  ${cs.map(c=>caseCard(c)).join('')||`<div class="card empty"><p><b>No hay solicitudes aquí</b></p><p class="small">Toca el botón + para registrar un inconveniente.</p></div>`}<div style="height:70px"></div>
+  ${cs.map(c=>caseCard(c)).join('')||`<div class="card empty">${ILU.vacio}<p><b>No hay solicitudes aquí</b></p><p class="small">Toca el botón + para registrar un inconveniente.</p></div>`}<div style="height:70px"></div>
   </main><button class="fab" onclick="go('new')" aria-label="Nueva solicitud">${ICON.plus}</button>`+bottomNav('list');
 };
 
@@ -211,7 +305,7 @@ V.detail=({code,hist})=>{
     <div class="row between small"><span>${pct(c)}% completado</span><span>${esc(restante(c))}</span></div></div>
   <div class="card"><div class="row between"><h3 style="margin:0">Estado de tu solicitud</h3>${estadoBadge(c)}</div>${estadoStepper(c)}
     <div class="sep"></div><div class="row" style="gap:12px"><div class="fic">${ICON.clock}</div><div><p class="small muted" style="margin:0">Tiempo estimado de solución</p><b style="font-size:17px">${esc(fechaEstimada(c))}</b><p class="small" style="margin:0;color:${deadline(c)<now()?'var(--rojo)':'var(--verde-osc)'}">${esc(etaTexto(c))}</p></div></div></div>
-  <div class="grid2 mb"><button class="btn sm" onclick="abrirChat('${c.code}')">💬 Hablar con un asesor${chatMsgs(c).length&&!chatPendiente(c)?' •':''}</button><button class="btn sec sm" onclick="go('ayuda',{code:'${c.code}'})">? Necesito ayuda</button></div>
+  <div class="grid2 mb"><button class="btn sm" style="justify-content:flex-start;padding:6px 10px" onclick="abrirChat('${c.code}')">${PER.asesora(36)}<span style="text-align:left;line-height:1.15">Hablar con un asesor${chatMsgs(c).length&&!chatPendiente(c)?' •':''}</span></button><button class="btn sec sm" style="justify-content:flex-start;padding:6px 10px" onclick="go('ayuda',{code:'${c.code}'})">${PER.ayuda(36)}<span style="text-align:left;line-height:1.15">Necesito ayuda</span></button></div>
   ${segTabs()}
   ${dTab==='pasaporte'?tabPasaporte(c):dTab==='compromisos'?panelCompromisos(c,'cliente')+citasCaso(c)+pasosHtml(c,false):semVisual(c,'cliente')}
   <div class="conn">${CONN[dTab]}</div></main>`+bottomNav('list');
@@ -335,7 +429,7 @@ function calificar(code,n){ const c=getCase(code); c.rating=n; guardar(c); rende
 /* ===== Mejora 3: Hablar con un asesor (chat) ===== */
 function hablarAsesor(){
   const act=misCasos().filter(c=>c.estado!=='solucionado');
-  sheet(`<h3>Hablar con un asesor</h3><p class="small muted mb">Un asesor te orienta paso a paso. Ve todo tu historial, así que no tienes que repetir nada.</p>
+  sheet(`<div style="text-align:center">${PER.asesora(76)}</div><h3 style="text-align:center">Hablar con un asesor</h3><p class="small muted mb" style="text-align:center">Un asesor te orienta paso a paso. Ve todo tu historial, así que no tienes que repetir nada.</p>
   ${act.map(c=>`<button class="btn gris sm mt" style="justify-content:space-between" onclick="closeSheet();abrirChat('${c.code}')"><span>💬 ${esc(c.tipo)}</span><span class="code small">${c.code}</span></button>`).join('')}
   <button class="btn sm mt" onclick="chatGeneral()">${act.length?'Otra consulta / no sé usar la app':'Necesito orientación'}</button>`);
 }
@@ -353,12 +447,12 @@ V.chat=({code})=>{
   const ms=chatMsgs(c), abierto=c.estado!=='solucionado';
   const burbuja=h=>h.who==='cliente'
     ?`<div style="align-self:flex-end;max-width:80%;background:var(--verde);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 12px;font-size:14px">${esc(h.txt)}<div style="font-size:10px;opacity:.8;text-align:right;margin-top:3px">${fmtFecha(h.t).split('· ')[1]||''}</div></div>`
-    :h.who==='asesor'?`<div style="align-self:flex-start;max-width:80%;background:#fff;border:1px solid var(--gris-bd);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:14px"><b style="font-size:12px;color:var(--verde-osc)">${esc(h.by||'Asesor')}</b><br>${esc(h.txt)}<div style="font-size:10px;color:var(--gris);margin-top:3px">${fmtFecha(h.t).split('· ')[1]||''}</div></div>`
+    :h.who==='asesor'?`<div class="row" style="align-self:flex-start;align-items:flex-end;gap:6px;max-width:88%">${PER.asesora(30)}<div style="flex:1;background:#fff;border:1px solid var(--gris-bd);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:14px"><b style="font-size:12px;color:var(--verde-osc)">${esc(h.by||'Asesor')}</b><br>${esc(h.txt)}<div style="font-size:10px;color:var(--gris);margin-top:3px">${fmtFecha(h.t).split('· ')[1]||''}</div></div></div>`
     :`<div style="align-self:center;font-size:12px;color:var(--gris);background:var(--gris-cl);border-radius:10px;padding:5px 10px;text-align:center;max-width:90%">${esc(h.txt)}</div>`;
   return topbar('Chat con asesor',c.code+' · '+c.tipo,{back:true,noBell:true,noHelp:true})+`
-  <div class="row" style="padding:8px 14px;background:#fff;border-bottom:1px solid var(--gris-bd);gap:10px;flex-shrink:0"><div class="fic" style="width:38px;height:38px">${ICON.headset}</div><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.responsable)}</b><div class="small muted">${chatPendiente(c)?'Notificado · responde en minutos':'Asesor de '+esc(c.area)}</div></div><button class="btn sec sm" style="width:auto;min-height:36px" onclick="pedirLlamada('${c.code}')">${ICON.phone}</button></div>
+  <div class="row" style="padding:8px 14px;background:#fff;border-bottom:1px solid var(--gris-bd);gap:10px;flex-shrink:0"><div style="position:relative">${PER.asesora(44)}<span style="position:absolute;right:0;bottom:2px;width:11px;height:11px;border-radius:50%;background:#00D26A;border:2px solid #fff"></span></div><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.responsable)}</b><div class="small muted">${chatPendiente(c)?'Notificado · responde en minutos':'Asesor de '+esc(c.area)}</div></div><button class="btn sec sm" style="width:auto;min-height:36px" onclick="pedirLlamada('${c.code}')">${ICON.phone}</button></div>
   <main id="chatbox" style="display:flex;flex-direction:column;gap:10px">
-    <div style="align-self:center;font-size:12px;color:var(--gris);text-align:center;max-width:90%">El asesor ve tu pasaporte completo: no necesitas repetir tu problema.</div>
+    <div style="align-self:center;text-align:center;max-width:90%">${PER.asesora(72)}<p style="font-weight:700;margin:6px 0 2px">${esc(c.responsable)}</p><p class="small muted" style="margin:0">Ve tu pasaporte completo: no necesitas repetir tu problema.</p></div>
     ${ms.map(burbuja).join('')}
     ${ms.length?'':`<div class="card" style="text-align:center"><p class="small">Escribe tu consulta o elige una opción:</p>${['¿Cómo va mi caso?','No sé qué documento enviar','Quiero que me llamen','No entiendo cómo usar la app'].map(q=>`<button class="chip" style="margin:4px" onclick="enviarChat('${c.code}','${q}')">${q}</button>`).join('')}</div>`}
   </main>
@@ -389,10 +483,10 @@ const TUTO=[
 V.ayuda=({code})=>{
   const s=TUTO[ayudaPaso];
   return topbar('Necesito ayuda','Guía paso a paso',{back:true,noHelp:true})+`<main>
-  <div class="card hero" style="text-align:center"><div style="font-size:44px">${s[0]}</div><p class="small" style="opacity:.9;margin:4px 0">Paso ${ayudaPaso+1} de ${TUTO.length}</p><h3 style="font-size:20px">${s[1]}</h3><p style="font-size:15px">${s[2]}</p>
+  <div class="card hero" style="text-align:center">${ayudaPaso===0?`<div style="margin:0 auto 4px">${PER.ayuda(70)}</div>`:''}<div style="font-size:44px">${s[0]}</div><p class="small" style="opacity:.9;margin:4px 0">Paso ${ayudaPaso+1} de ${TUTO.length}</p><h3 style="font-size:20px">${s[1]}</h3><p style="font-size:15px">${s[2]}</p>
     <div class="row" style="justify-content:center;gap:6px;margin-top:10px">${TUTO.map((_,i)=>`<span style="width:${i===ayudaPaso?22:8}px;height:8px;border-radius:4px;background:${i===ayudaPaso?'#fff':'rgba(255,255,255,.45)'}"></span>`).join('')}</div></div>
   <div class="grid2 mb"><button class="btn gris" ${ayudaPaso?'':'disabled style="opacity:.5"'} onclick="ayudaPaso=Math.max(0,ayudaPaso-1);render()">← Anterior</button><button class="btn" onclick="${ayudaPaso<TUTO.length-1?'ayudaPaso++;render()':`ayudaPaso=0;tab('home')`}">${ayudaPaso<TUTO.length-1?'Siguiente →':'¡Entendido!'}</button></div>
-  <div class="card" style="background:var(--verde-cl)"><h3>¿Prefieres que te ayude una persona?</h3><p class="small mb">Un asesor ve tu historial y te guía paso a paso.</p>
+  <div class="card" style="background:linear-gradient(135deg,#E5EEFC,#F3F7FF)"><div class="row" style="gap:12px;margin-bottom:10px">${PER.asesora(70)}<div><h3 style="margin:0">¿Prefieres que te ayude una persona?</h3><p class="small" style="margin:4px 0 0">Un asesor ve tu historial y te guía paso a paso.</p></div></div>
     <button class="btn" onclick="${code?`abrirChat('${code}')`:'hablarAsesor()'}">💬 Hablar con un asesor</button>
     ${code?`<button class="btn sec mt" onclick="pedirLlamada('${code}')">${ICON.phone} Que me llamen</button>`:''}</div>
   <h2>Soluciones según tu problema</h2>
@@ -419,6 +513,7 @@ function confirmarBorrar(){ misCasos().forEach(c=>Store.remove(c.code)); LOC={no
 function salir(){ ME=null; lsSet('ibc_me',null); LOC={notifs:[],seen:{},estado:{}}; saveLoc(); stack=[]; view={name:'login',params:{}}; render(); }
 
 function render(){
+  document.getElementById('app').classList.add('cli');
   document.getElementById('app').innerHTML=(V[view.name]||V.login)(view.params||{});
   if(view.name==='new') slaInfo();
 }
