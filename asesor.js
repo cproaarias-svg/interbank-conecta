@@ -3,7 +3,7 @@
    Recibe en tiempo real los casos que registran los clientes
    ========================================================= */
 let YO=lsGet('ibc_asesor',null);
-let vistos=null; // códigos ya conocidos (para avisar casos nuevos)
+let vistos=null, chatsVistos=null; // códigos ya conocidos (para avisar casos nuevos)
 let alertasLeidas=lsGet('ibc_asesor_alertas',{});
 function getCase(code){ return Store.get(code); }
 function todos(){ return Store.all(); }
@@ -16,7 +16,11 @@ Store.onChange(()=>{
     nuevos.forEach(c=>vistos.add(c.code));
     if(nuevos.length&&YO){ const c=nuevos[0]; toast(`🔔 Nuevo caso ${c.code} de ${c.cliente||'un cliente'}: ${c.tipo}`); try{ navigator.vibrate&&navigator.vibrate(200); }catch(e){} }
   }
+  const pend=todos().filter(chatPendiente).map(c=>c.code+':'+chatMsgs(c).length);
+  if(chatsVistos===null){ if(Store.ready) chatsVistos=new Set(pend); }
+  else{ const nv=pend.filter(k=>!chatsVistos.has(k)); nv.forEach(k=>chatsVistos.add(k)); if(nv.length&&YO){ const c=getCase(nv[0].split(':')[0]); toast(`💬 Mensaje de ${c.cliente} (${c.code}) en el chat`); try{ navigator.vibrate&&navigator.vibrate(200); }catch(e){} } }
   if(YO) monitorSemaforo();
+  if(view.name==='detail'&&document.getElementById('resp')&&document.activeElement===document.getElementById('resp')) return;
   if(!document.getElementById('sheet')&&!escribiendo()) render();
 });
 function escribiendo(){ const a=document.activeElement; return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'); }
@@ -43,7 +47,7 @@ function caseCard(c,t){
   const s=semaforo(c), pend=citasDe(c).filter(x=>x.estado==='pendiente').length;
   return `<div class="card tap" onclick="openCase('${c.code}','${t||'pasaporte'}')" style="border-left:5px solid var(--${s==='ok'?'azul':s})">
     <div class="row between"><span class="code small" style="color:var(--verde-osc)">${c.code}</span>${semBadge(c)}</div>
-    <h3 style="margin-top:8px">${esc(c.tipo)}${c.estado==='registrado'?' <span class="badge b-azul" style="font-size:10px">NUEVO</span>':''}${c.prioridad&&c.estado!=='solucionado'?' <span class="badge b-rojo" style="font-size:10px">⚑ Prioridad</span>':''}</h3>
+    <h3 style="margin-top:8px">${esc(c.tipo)}${c.estado==='registrado'?' <span class="badge b-azul" style="font-size:10px">NUEVO</span>':''}${c.prioridad&&c.estado!=='solucionado'?' <span class="badge b-rojo" style="font-size:10px">⚑ Prioridad</span>':''}${chatPendiente(c)&&c.estado!=='solucionado'?' <span class="badge b-ambar" style="font-size:10px">💬 Chat sin responder</span>':''}</h3>
     <p class="small"><b>${esc(c.cliente||'Cliente')}</b> · ${esc(c.area)} · ${esc(c.responsable)}${c.responsable===YO?' (tú)':''}</p>
     <p class="small muted">🚦 ${esc(motivo(c))}${pend?` · 📅 ${pend} cita${pend>1?'s':''}`:''}</p>
     <div class="progress"><div style="width:${pct(c)}%"></div></div><div class="row between small muted"><span>${ESTADOS[c.estado]}</span><span>${esc(restante(c))}</span></div>
@@ -74,6 +78,7 @@ V.home=()=>{
     </div></div>
   <div class="card"><p class="small muted mb">Buscar pasaporte (cliente que llama o llega a agencia)</p>
     <div class="searchbox"><input id="q" placeholder="IBC-2026-...." autocomplete="off" onkeydown="if(event.key==='Enter')buscar()"><button class="btn dark" style="width:auto" onclick="buscar()">${ICON.search}</button></div></div>
+  ${(()=>{const ch=cs.filter(c=>chatPendiente(c)&&c.estado!=='solucionado'); return ch.length?`<h2>💬 Chats sin responder (${ch.length})</h2>`+ch.map(c=>caseCard(c)).join(''):'';})()}
   <h2>🔔 Casos nuevos sin atender (${nuevos.length})</h2>
   ${nuevos.map(c=>caseCard(c)).join('')||'<div class="card empty small">No hay casos nuevos. Cuando un cliente registre uno, aparecerá aquí al instante.</div>'}
   ${agenda()}
@@ -125,7 +130,7 @@ V.detail=({code})=>{
   if(dTab==='pasaporte'){
     body+=`<p class="small" style="background:var(--verde-cl);color:var(--verde-osc);padding:10px 12px;border-radius:12px;margin-bottom:12px">✔ Tienes todo el historial: no pidas al cliente que repita su consulta.</p>`;
     if(abierto) body+=`<div class="card"><h3>Responder al cliente</h3>
-      <div class="chips" style="margin:8px 0" id="chs">${['App','Llamada','Agencia'].map((ch,i)=>`<button class="chip asesor ${i===0?'on':''}" onclick="document.querySelectorAll('#chs .chip').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${ch}</button>`).join('')}</div>
+      <div class="chips" style="margin:8px 0" id="chs">${['Chat','App','Llamada','Agencia'].map((ch,i)=>`<button class="chip asesor ${(chatMsgs(c).length?i===0:i===1)?'on':''}" onclick="document.querySelectorAll('#chs .chip').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${ch}</button>`).join('')}</div>
       <textarea id="resp" placeholder="Escribe la respuesta o la acción realizada..." style="min-height:70px"></textarea>
       <button class="btn dark mt" onclick="responder('${c.code}')">${ICON.send} Enviar al cliente</button></div>`;
     body+=`<div class="card"><div class="row between"><h3>Historial del pasaporte</h3><span class="small muted">${c.history.length}</span></div>${timeline(c,'asesor')}

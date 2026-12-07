@@ -43,8 +43,50 @@ const TIPOS={
   'Problema con tarjeta':{sla:48,area:'Tarjetas',sol:'Tu tarjeta fue reactivada y ya puedes usarla.'},
   'Cobro de comisión':{sla:96,area:'Reclamos y comisiones',sol:'Se devolvió la comisión cobrada a tu cuenta.'},
   'Acceso a la app':{sla:24,area:'Canales digitales',sol:'Tu usuario fue desbloqueado. Ya puedes ingresar a la app.'},
+  'Problema con crédito o préstamo':{sla:72,area:'Créditos',sol:'Corregimos el cronograma de tu crédito y el pago quedó registrado.'},
+  'Falla o mala atención en agencia':{sla:48,area:'Red de agencias',sol:'Se revisó lo ocurrido en la agencia y se corrigió la operación.'},
+  'Orientación / ayuda con la app':{sla:4,area:'Atención al cliente',sol:'Un asesor te orientó paso a paso.'},
   'Otro inconveniente':{sla:72,area:'Experiencia del cliente',sol:'Tu solicitud fue atendida y cerrada.'}
 };
+/* Mejora 4: instrucciones claras según el problema */
+const GUIAS={
+  'Cargo no reconocido':['Bloquea tu tarjeta desde la app si aún no lo hiciste.','No compartas códigos ni claves con nadie que te llame.','Ten a la mano tu estado de cuenta con el cargo marcado.'],
+  'Transferencia no reflejada':['Revisa la constancia: número de operación y cuenta destino.','Las interbancarias pueden demorar hasta el siguiente día hábil.','No repitas la transferencia hasta que el banco confirme.'],
+  'Problema con tarjeta':['Si fue rechazada, revisa que no esté bloqueada ni vencida.','Confirma que tienes saldo o línea disponible.','Activa las compras por internet o en el extranjero si las necesitas.'],
+  'Cobro de comisión':['Revisa en tu estado de cuenta el nombre de la comisión.','Si tienes cuenta sueldo, ten a la mano tu última boleta.','El monto se devuelve a la misma cuenta si corresponde.'],
+  'Acceso a la app':['Verifica que tu app esté actualizada.','Después de 3 intentos fallidos el usuario se bloquea.','Usa la solución inmediata para desbloquearlo al instante.'],
+  'Problema con crédito o préstamo':['Ten a la mano tu cronograma de pagos.','Si pagaste en agencia, guarda el voucher.','No pagues dos veces la misma cuota mientras se revisa.'],
+  'Falla o mala atención en agencia':['Anota la agencia, la fecha y la hora.','Si hubo una operación, guarda el voucher.','Puedes pedir un turno en otra agencia sin colas.'],
+  'Orientación / ayuda con la app':['Un asesor te responderá por el chat.','Puedes pedir que te llamen si prefieres hablar.','Revisa la guía paso a paso en “Necesito ayuda”.'],
+  'Otro inconveniente':['Describe con detalle lo que pasó.','Adjunta capturas o documentos si los tienes.','Un asesor revisará tu caso y te responderá.']
+};
+/* Mejora 1: estado claro para el cliente */
+const ESTADO_CLI={registrado:'Registrado',proceso:'En evaluación',espera:'Pendiente de tu respuesta',solucionado:'Solucionado'};
+const ESTADO_ORD=['registrado','proceso','espera','solucionado'];
+function estadoStepper(c){
+  const cur=ESTADO_ORD.indexOf(c.estado), pasos=['Registrado','En evaluación','Pendiente','Solucionado'];
+  return `<div class="row" style="gap:0;align-items:flex-start;margin:10px 0 2px">${pasos.map((p,i)=>{
+    const done=i<cur||c.estado==='solucionado', on=i===cur&&c.estado!=='solucionado';
+    const skip=i===2&&c.estado!=='espera'&&!done;
+    return `<div style="flex:1;text-align:center;position:relative">
+      ${i?`<div style="position:absolute;top:11px;right:50%;width:100%;height:3px;background:${done||on?'var(--verde)':'var(--gris-bd)'}"></div>`:''}
+      <div style="position:relative;width:24px;height:24px;margin:0 auto;border-radius:50%;border:3px solid ${done||on?'var(--verde)':'var(--gris-bd)'};background:${done?'var(--verde)':'#fff'};color:#fff;font-size:13px;line-height:18px;font-weight:700">${done?'✓':''}</div>
+      <div style="font-size:11px;margin-top:4px;${on?'font-weight:700;color:var(--verde-osc)':'color:var(--gris)'};${skip?'opacity:.55':''}">${p}</div></div>`;}).join('')}</div>`;
+}
+function estadoBadge(c){ const m={registrado:'b-gris',proceso:'b-verde',espera:'b-ambar',solucionado:'b-azul'}; return `<span class="badge ${m[c.estado]}">${ESTADO_CLI[c.estado]}</span>`; }
+/* Mejora: tiempo estimado de solución */
+function fechaEstimada(c){
+  const d=new Date(deadline(c)), dias=['dom','lun','mar','mié','jue','vie','sáb'];
+  return `${dias[d.getDay()]} ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')} · ${d.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}`;
+}
+function etaTexto(c){
+  if(c.estado==='solucionado') return 'Caso cerrado';
+  const r=deadline(c)-now(); if(r<=0) return 'Con retraso · el banco ya fue alertado';
+  const h=Math.round(r/H); return h<24?`en ${Math.max(1,h)} hora${h===1?'':'s'}`:`en ${Math.round(h/24)} día${Math.round(h/24)===1?'':'s'}`;
+}
+/* Mejora 3: chat con asesor (mensajes con canal 'Chat' dentro del mismo pasaporte) */
+function chatMsgs(c){ return c.history.filter(h=>h.ch==='Chat').sort((a,b)=>a.t-b.t); }
+function chatPendiente(c){ const m=chatMsgs(c).filter(h=>h.who!=='sistema'); return m.length>0&&m[m.length-1].who==='cliente'; }
 const AREAS=[...new Set(Object.values(TIPOS).map(t=>t.area))];
 const CANALES=['App','Llamada','Agencia'];
 const PASOS=['Registro del caso','Validación de información','Revisión del área responsable','Respuesta y solución al cliente'];

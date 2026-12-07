@@ -11,7 +11,12 @@ function primerNombre(){ return nombre().split(/\s+/)[0]; }
 function iniciales(){ return nombre().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'C'; }
 function misCasos(){ return ME?Store.all().filter(c=>c.clienteId===ME.id).sort((a,b)=>b.last-a.last):[]; }
 function getCase(code){ return Store.get(code); }
-function notify(code,txt){ LOC.notifs.unshift({t:Date.now(),code,txt,read:false}); LOC.notifs=LOC.notifs.slice(0,60); saveLoc(); }
+function notify(code,txt){ LOC.notifs.unshift({t:Date.now(),code,txt,read:false}); LOC.notifs=LOC.notifs.slice(0,60); saveLoc(); pushCel(txt); }
+function pushCel(txt){ try{ if(LOC.push&&window.Notification&&Notification.permission==='granted'&&document.hidden){ const n=new Notification('Interbank Conecta',{body:txt,icon:'icon-192.png',tag:'ibc'+Date.now()}); n.onclick=()=>window.focus(); } }catch(e){} }
+function activarPush(){
+  if(!window.Notification){ toast('Tu navegador no permite notificaciones; las verás dentro de la app.'); return; }
+  Notification.requestPermission().then(p=>{ LOC.push=p==='granted'; saveLoc(); render(); toast(p==='granted'?'🔔 Notificaciones del celular activadas':'Permiso denegado: verás los avisos dentro de la app'); }).catch(()=>toast('No se pudo activar'));
+}
 function unread(){ return LOC.notifs.filter(n=>!n.read).length; }
 function guardar(c){ LOC.seen[c.code]=c.history.length; LOC.estado[c.code]=c.estado; saveLoc(); Store.save(c); }
 
@@ -28,12 +33,23 @@ Store.onChange(()=>{
       });
       LOC.seen[c.code]=n;
     }
+    if(LOC.estado[c.code]&&LOC.estado[c.code]!==c.estado&&c.estado!=='solucionado'){ const t=`📋 ${c.code}: tu caso pasó a “${ESTADO_CLI[c.estado]}”.`; notify(c.code,t); if(!primero) primero=t; }
     LOC.estado[c.code]=c.estado;
   });
+  revisarPlazos();
   saveLoc();
   if(primero) toast(primero.length>90?primero.slice(0,88)+'…':primero);
+  if(view.name==='chat'&&!document.getElementById('sheet')){ const i=document.getElementById('chatin'), v=i?i.value:'', f=document.activeElement===i; render(); const j=document.getElementById('chatin'); if(j){ j.value=v; if(f) j.focus(); } const b=document.getElementById('chatbox'); if(b) b.scrollTop=b.scrollHeight; return; }
   if(!document.getElementById('sheet') && !escribiendo()) render();
 });
+function revisarPlazos(){
+  LOC.plazo=LOC.plazo||{};
+  misCasos().filter(c=>c.estado!=='solucionado').forEach(c=>{
+    const r=deadline(c)-now(), tot=c.sla*H;
+    if(r>0&&r<tot*0.25&&!LOC.plazo[c.code+'p']){ LOC.plazo[c.code+'p']=1; notify(c.code,`⏳ ${c.code}: tu caso está por vencer su plazo (${etaTexto(c)}). El asesor ya fue alertado.`); }
+    if(r<=0&&!LOC.plazo[c.code+'v']){ LOC.plazo[c.code+'v']=1; notify(c.code,`⚠️ ${c.code}: tu caso tiene retraso. Lo pasamos con prioridad a un asesor.`); }
+  });
+}
 function escribiendo(){ const a=document.activeElement; return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'); }
 
 /* ---------- Navegación ---------- */
@@ -45,7 +61,7 @@ function openCase(code,t){ dTab=t||'pasaporte'; go('detail',{code}); }
 
 function topbar(title,sub,o={}){
   const u=unread();
-  return `<div class="topbar">${o.back?`<button class="iconbtn" onclick="back()" aria-label="Volver">${ICON.back}</button>`:''}<h1>${esc(title)}${sub?`<div class="sub">${esc(sub)}</div>`:''}</h1>${o.noBell?'':`<button class="iconbtn" onclick="go('notifs')" aria-label="Avisos">${ICON.bell}${u?`<span class="dot">${u}</span>`:''}</button>`}</div>${estadoBD()}`;
+  return `<div class="topbar">${o.back?`<button class="iconbtn" onclick="back()" aria-label="Volver">${ICON.back}</button>`:''}<h1>${esc(title)}${sub?`<div class="sub">${esc(sub)}</div>`:''}</h1>${o.noHelp?'':`<button class="iconbtn" onclick="go('ayuda')" aria-label="Necesito ayuda" style="font-weight:800;font-size:19px">?</button>`}${o.noBell?'':`<button class="iconbtn" onclick="go('notifs')" aria-label="Avisos">${ICON.bell}${u?`<span class="dot">${u}</span>`:''}</button>`}</div>${estadoBD()}`;
 }
 function bottomNav(a){
   const it=[['home','Inicio',ICON.home],['list','Mis solicitudes',ICON.list],['sem','Semáforo',ICON.light],['profile','Perfil',ICON.user]];
@@ -54,12 +70,12 @@ function bottomNav(a){
 function caseCard(c,t){
   const s=semaforo(c);
   return `<div class="card tap" onclick="openCase('${c.code}','${t||'pasaporte'}')" ${t==='semaforo'?`style="border-left:5px solid var(--${s==='ok'?'azul':s})"`:''}>
-    <div class="row between"><span class="code small" style="color:var(--verde-osc)">${c.code}</span>${semBadge(c)}</div>
-    <h3 style="margin-top:8px">${esc(c.tipo)}</h3>
+    <div class="row between"><span class="code small" style="color:var(--verde-osc)">${c.code}</span>${t==='semaforo'?semBadge(c):estadoBadge(c)}</div>
+    <h3 style="margin-top:8px">${esc(c.tipo)}${chatMsgs(c).length&&!chatPendiente(c)&&c.estado!=='solucionado'?' <span class="badge b-verde" style="font-size:10px">💬 respuesta</span>':''}</h3>
     ${c.prioridad&&c.estado!=='solucionado'?`<p class="small" style="color:var(--rojo)">⚑ Prioridad alta · reasignado a ${esc(c.responsable)}</p>`:''}
     <p class="small muted">${c.estado==='solucionado'?'Caso cerrado':c.estado==='registrado'?'Enviado al banco · esperando a un asesor':'Pendiente: '+esc(pendiente(c))}</p>
     ${t==='semaforo'?`<p class="small muted">🚦 ${esc(motivo(c))}</p>`:''}
-    <div class="progress"><div style="width:${pct(c)}%"></div></div><div class="row between small muted"><span>${pct(c)}% completado</span><span>${esc(restante(c))}</span></div>
+    <div class="progress"><div style="width:${pct(c)}%"></div></div><div class="row between small muted"><span>${pct(c)}% completado</span><span>${c.estado==='solucionado'?'Caso cerrado':'⏱ Solución '+esc(etaTexto(c))}</span></div>
   </div>`;
 }
 const V={};
@@ -88,6 +104,7 @@ V.home=()=>{
   <div class="card hero"><p style="opacity:.9;font-size:13px">Solicitudes activas</p>
     <div class="row between"><b style="font-size:34px">${act.length}</b><span class="badge" style="background:rgba(255,255,255,.2);color:#fff">${sol} solucionada${sol===1?'':'s'}</span></div></div>
   <button class="btn" onclick="go('new')">${ICON.plus} Registrar un inconveniente</button>
+  <div class="grid2 mt"><button class="quick" style="min-height:84px" onclick="hablarAsesor()"><div class="ic">💬</div>Hablar con un asesor</button><button class="quick" style="min-height:84px" onclick="go('ayuda')"><div class="ic" style="font-weight:800;font-size:20px">?</div>Necesito ayuda</button></div>
   <h2 class="mt">Tu atención, conectada</h2>
   <div class="card tap" onclick="tab('list')"><div class="row"><div class="fic">${ICON.pass}</div><div style="flex:1;min-width:0"><span class="small muted">1 · Pasaporte de atención</span><h3 style="margin:2px 0">${cs.length} pasaporte${cs.length===1?'':'s'}</h3><p class="small muted">${cs.length?'Un código único con todo tu historial.':'Se crea al registrar tu primer inconveniente.'}</p></div></div></div>
   <div class="farrow">↓ cada registro actualiza tus compromisos</div>
@@ -104,10 +121,10 @@ V.home=()=>{
 
 V.list=()=>{
   let cs=misCasos();
-  if(listF==='activas') cs=cs.filter(c=>c.estado!=='solucionado');
-  if(listF==='solucionadas') cs=cs.filter(c=>c.estado==='solucionado');
+  if(listF!=='todos') cs=cs.filter(c=>c.estado===listF);
   return topbar('Mis solicitudes','Tus pasaportes de atención')+`<main>
-  <div class="chips mb">${[['todos','Todas'],['activas','Activas'],['solucionadas','Solucionadas']].map(f=>`<button class="chip ${listF===f[0]?'on':''}" onclick="listF='${f[0]}';render()">${f[1]}</button>`).join('')}</div>
+  <div class="chips mb">${[['todos','Todas'],['registrado','Registradas'],['proceso','En evaluación'],['espera','Pendientes'],['solucionado','Solucionadas']].map(f=>`<button class="chip ${listF===f[0]?'on':''}" onclick="listF='${f[0]}';render()">${f[1]}${f[0]!=='todos'?' ('+misCasos().filter(c=>c.estado===f[0]).length+')':''}</button>`).join('')}</div>
+  <p class="small muted mb">Tu historial completo: puedes retomar cualquier caso desde la app, por teléfono o en agencia, sin volver a explicarlo.</p>
   ${cs.map(c=>caseCard(c)).join('')||`<div class="card empty"><p><b>No hay solicitudes aquí</b></p><p class="small">Toca el botón + para registrar un inconveniente.</p></div>`}<div style="height:70px"></div>
   </main><button class="fab" onclick="go('new')" aria-label="Nueva solicitud">${ICON.plus}</button>`+bottomNav('list');
 };
@@ -128,7 +145,8 @@ V.new=()=>topbar('Nuevo inconveniente','',{back:true,noBell:true})+`<main>
   </div>
   <button class="btn" id="btn-crear" onclick="crearCaso()">Generar mi pasaporte</button>
   <p class="small muted" style="text-align:center;margin-top:10px">Solo lo cuentas una vez. No compartas claves ni PIN.</p></main>`;
-function slaInfo(){ const el=document.getElementById('sla-info'); if(!el) return; const t=TIPOS[nuevo.tipo]; el.innerHTML=t?`→ Área responsable: <b>${t.area}</b> · Plazo para el semáforo: <b>${t.sla} h</b>`:''; }
+function slaInfo(){ const el=document.getElementById('sla-info'); if(!el) return; const t=TIPOS[nuevo.tipo];
+  el.innerHTML=t?`→ Área responsable: <b>${t.area}</b> · Tiempo estimado de solución: <b>${t.sla<24?t.sla+' horas':Math.round(t.sla/24)+' día'+(t.sla>=48?'s':'')}</b>${GUIAS[nuevo.tipo]?`<div style="background:var(--verde-cl);border-radius:10px;padding:8px 10px;margin-top:8px;color:var(--texto)"><b>Mientras tanto:</b><ol style="margin:4px 0 0;padding-left:18px">${GUIAS[nuevo.tipo].map(g=>`<li>${g}</li>`).join('')}</ol></div>`:''}`:''; }
 
 /* 3 · GENERADOR DE CÓDIGO */
 async function crearCaso(){
@@ -191,6 +209,9 @@ V.detail=({code,hist})=>{
     <h3 style="margin-top:8px">${esc(c.tipo)}</h3><p class="small" style="opacity:.9">${c.estado==='registrado'?'Enviado al banco':ESTADOS[c.estado]} · ${esc(c.area)}${c.prioridad&&c.estado!=='solucionado'?' · ⚑ Prioridad alta':''}</p>
     <div class="progress" style="background:rgba(255,255,255,.25)"><div style="width:${pct(c)}%;background:#fff"></div></div>
     <div class="row between small"><span>${pct(c)}% completado</span><span>${esc(restante(c))}</span></div></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Estado de tu solicitud</h3>${estadoBadge(c)}</div>${estadoStepper(c)}
+    <div class="sep"></div><div class="row" style="gap:12px"><div class="fic">${ICON.clock}</div><div><p class="small muted" style="margin:0">Tiempo estimado de solución</p><b style="font-size:17px">${esc(fechaEstimada(c))}</b><p class="small" style="margin:0;color:${deadline(c)<now()?'var(--rojo)':'var(--verde-osc)'}">${esc(etaTexto(c))}</p></div></div></div>
+  <div class="grid2 mb"><button class="btn sm" onclick="abrirChat('${c.code}')">💬 Hablar con un asesor${chatMsgs(c).length&&!chatPendiente(c)?' •':''}</button><button class="btn sec sm" onclick="go('ayuda',{code:'${c.code}'})">? Necesito ayuda</button></div>
   ${segTabs()}
   ${dTab==='pasaporte'?tabPasaporte(c):dTab==='compromisos'?panelCompromisos(c,'cliente')+citasCaso(c)+pasosHtml(c,false):semVisual(c,'cliente')}
   <div class="conn">${CONN[dTab]}</div></main>`+bottomNav('list');
@@ -198,6 +219,7 @@ V.detail=({code,hist})=>{
 function tabPasaporte(c){
   const abierto=c.estado!=='solucionado'; let h='';
   if(abierto&&AUTO[c.tipo]&&!c.autoTried) h+=`<div class="card" style="background:var(--verde-cl)"><h3 style="color:var(--verde-osc)">⚡ Solución inmediata disponible</h3><p class="small">Resuelve este caso ahora, sin esperar.</p><button class="btn mt" onclick="autoResolver('${c.code}')">${AUTO[c.tipo].btn}</button></div>`;
+  if(abierto&&GUIAS[c.tipo]) h+=`<div class="card"><h3>Qué puedes hacer mientras tanto</h3><p class="small muted mb">Instrucciones para: ${esc(c.tipo)}</p>${GUIAS[c.tipo].map((g,i)=>`<div class="row" style="padding:6px 0;align-items:flex-start"><div class="chk on" style="width:24px;height:24px;font-size:13px">${i+1}</div><span style="font-size:14px">${g}</span></div>`).join('')}</div>`;
   h+=`<div class="card"><div class="row between"><h3>Historial del pasaporte</h3><span class="small muted">${c.history.length} registros</span></div><p class="small muted mb">App, llamada, agencia y semáforo en un solo lugar.</p>${timeline(c,'cliente')}
   ${c.docs&&c.docs.length?`<div class="sep"></div><p class="small muted">Documentos (${c.docs.length})</p>${c.docs.map(d=>`<div class="doc">${esc(d)}</div>`).join(' ')}`:''}</div>`;
   if(abierto) h+=`<div class="card"><h3>Agregar información</h3>
@@ -310,6 +332,74 @@ V.solved=(c)=>{
 };
 function calificar(code,n){ const c=getCase(code); c.rating=n; guardar(c); render(); toast('¡Gracias por calificar!'); }
 
+/* ===== Mejora 3: Hablar con un asesor (chat) ===== */
+function hablarAsesor(){
+  const act=misCasos().filter(c=>c.estado!=='solucionado');
+  sheet(`<h3>Hablar con un asesor</h3><p class="small muted mb">Un asesor te orienta paso a paso. Ve todo tu historial, así que no tienes que repetir nada.</p>
+  ${act.map(c=>`<button class="btn gris sm mt" style="justify-content:space-between" onclick="closeSheet();abrirChat('${c.code}')"><span>💬 ${esc(c.tipo)}</span><span class="code small">${c.code}</span></button>`).join('')}
+  <button class="btn sm mt" onclick="chatGeneral()">${act.length?'Otra consulta / no sé usar la app':'Necesito orientación'}</button>`);
+}
+async function chatGeneral(){
+  closeSheet();
+  const code=await Store.nextCode(), t=now(), tipo='Orientación / ayuda con la app', T=TIPOS[tipo], m=cargas();
+  const resp=ASESORES.slice().sort((a,b)=>m[a]-m[b])[0];
+  const c={code,clienteId:ME.id,cliente:nombre(),tipo,canal:'Chat',desc:'Necesito orientación de un asesor.',created:t,sla:T.sla,area:T.area,responsable:resp,estado:'registrado',blocked:false,blockReason:'',pasos:PASOS.map((p,i)=>({n:p,done:i<1})),history:[],docs:[],citas:[],last:t};
+  c.history.push({t,who:'sistema',ch:'Chat',txt:`Chat de orientación iniciado. Asesor asignado: ${resp}. Tiempo de respuesta estimado: menos de 10 minutos.`});
+  guardar(c); abrirChat(code);
+}
+function abrirChat(code){ go('chat',{code}); setTimeout(()=>{ const b=document.getElementById('chatbox'); if(b) b.scrollTop=b.scrollHeight; },30); }
+V.chat=({code})=>{
+  const c=getCase(code); if(!c) return topbar('Chat','',{back:true})+'<main><div class="empty">Caso no encontrado</div></main>';
+  const ms=chatMsgs(c), abierto=c.estado!=='solucionado';
+  const burbuja=h=>h.who==='cliente'
+    ?`<div style="align-self:flex-end;max-width:80%;background:var(--verde);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 12px;font-size:14px">${esc(h.txt)}<div style="font-size:10px;opacity:.8;text-align:right;margin-top:3px">${fmtFecha(h.t).split('· ')[1]||''}</div></div>`
+    :h.who==='asesor'?`<div style="align-self:flex-start;max-width:80%;background:#fff;border:1px solid var(--gris-bd);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:14px"><b style="font-size:12px;color:var(--verde-osc)">${esc(h.by||'Asesor')}</b><br>${esc(h.txt)}<div style="font-size:10px;color:var(--gris);margin-top:3px">${fmtFecha(h.t).split('· ')[1]||''}</div></div>`
+    :`<div style="align-self:center;font-size:12px;color:var(--gris);background:var(--gris-cl);border-radius:10px;padding:5px 10px;text-align:center;max-width:90%">${esc(h.txt)}</div>`;
+  return topbar('Chat con asesor',c.code+' · '+c.tipo,{back:true,noBell:true,noHelp:true})+`
+  <div class="row" style="padding:8px 14px;background:#fff;border-bottom:1px solid var(--gris-bd);gap:10px;flex-shrink:0"><div class="fic" style="width:38px;height:38px">${ICON.headset}</div><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.responsable)}</b><div class="small muted">${chatPendiente(c)?'Notificado · responde en minutos':'Asesor de '+esc(c.area)}</div></div><button class="btn sec sm" style="width:auto;min-height:36px" onclick="pedirLlamada('${c.code}')">${ICON.phone}</button></div>
+  <main id="chatbox" style="display:flex;flex-direction:column;gap:10px">
+    <div style="align-self:center;font-size:12px;color:var(--gris);text-align:center;max-width:90%">El asesor ve tu pasaporte completo: no necesitas repetir tu problema.</div>
+    ${ms.map(burbuja).join('')}
+    ${ms.length?'':`<div class="card" style="text-align:center"><p class="small">Escribe tu consulta o elige una opción:</p>${['¿Cómo va mi caso?','No sé qué documento enviar','Quiero que me llamen','No entiendo cómo usar la app'].map(q=>`<button class="chip" style="margin:4px" onclick="enviarChat('${c.code}','${q}')">${q}</button>`).join('')}</div>`}
+  </main>
+  ${abierto?`<div class="row" style="padding:10px 12px calc(10px + var(--safe-b));background:#fff;border-top:1px solid var(--gris-bd);gap:8px;flex-shrink:0"><input id="chatin" placeholder="Escribe un mensaje…" style="flex:1" onkeydown="if(event.key==='Enter')enviarChat('${c.code}')"><button class="btn" style="width:56px;min-height:48px;padding:0" onclick="enviarChat('${c.code}')" aria-label="Enviar">${ICON.send}</button></div>`
+  :`<div class="demo-tag" style="padding:12px">Caso solucionado · el chat está cerrado</div>`}`;
+};
+function enviarChat(code,txtRapido){
+  const el=document.getElementById('chatin'), txt=(txtRapido||(el&&el.value)||'').trim();
+  if(!txt) return;
+  const c=getCase(code), t=now(), primero=!chatMsgs(c).some(h=>h.who==='cliente');
+  c.history.push({t,who:'cliente',ch:'Chat',txt}); c.last=t; if(c.estado==='espera') c.estado='proceso';
+  if(primero) c.history.push({t:t+1,who:'sistema',ch:'Chat',txt:`${c.responsable} fue notificado y tiene tu historial completo. Respuesta estimada: menos de 10 minutos.`});
+  if(el) el.value='';
+  guardar(c); render(); const b=document.getElementById('chatbox'); if(b) b.scrollTop=b.scrollHeight;
+  const i=document.getElementById('chatin'); if(i&&!txtRapido) i.focus();
+}
+
+/* ===== Mejora 5 (Valeria): Necesito ayuda, paso a paso ===== */
+let ayudaPaso=0;
+const TUTO=[
+ ['🪪','Registra tu inconveniente','Toca “Registrar un inconveniente”, elige el tipo de problema y cuéntalo una sola vez.'],
+ ['🔢','Guarda tu código','Recibirás un código como IBC-2026-1001. Con él cualquier asesor continúa tu caso.'],
+ ['📋','Revisa el estado','En “Mis solicitudes” ves si tu caso está Registrado, En evaluación, Pendiente o Solucionado, y el tiempo estimado.'],
+ ['🚦','Mira el semáforo','Verde: va a tiempo. Ámbar: está en riesgo. Rojo: se detuvo y se reasigna solo a otro asesor.'],
+ ['🔔','Recibe avisos','Te avisamos cuando haya un avance, una respuesta o un retraso. Actívalos también en tu celular desde Perfil.'],
+ ['💬','Pide ayuda humana','Si no puedes resolverlo solo, toca “Hablar con un asesor” o pide que te llamen.']
+];
+V.ayuda=({code})=>{
+  const s=TUTO[ayudaPaso];
+  return topbar('Necesito ayuda','Guía paso a paso',{back:true,noHelp:true})+`<main>
+  <div class="card hero" style="text-align:center"><div style="font-size:44px">${s[0]}</div><p class="small" style="opacity:.9;margin:4px 0">Paso ${ayudaPaso+1} de ${TUTO.length}</p><h3 style="font-size:20px">${s[1]}</h3><p style="font-size:15px">${s[2]}</p>
+    <div class="row" style="justify-content:center;gap:6px;margin-top:10px">${TUTO.map((_,i)=>`<span style="width:${i===ayudaPaso?22:8}px;height:8px;border-radius:4px;background:${i===ayudaPaso?'#fff':'rgba(255,255,255,.45)'}"></span>`).join('')}</div></div>
+  <div class="grid2 mb"><button class="btn gris" ${ayudaPaso?'':'disabled style="opacity:.5"'} onclick="ayudaPaso=Math.max(0,ayudaPaso-1);render()">← Anterior</button><button class="btn" onclick="${ayudaPaso<TUTO.length-1?'ayudaPaso++;render()':`ayudaPaso=0;tab('home')`}">${ayudaPaso<TUTO.length-1?'Siguiente →':'¡Entendido!'}</button></div>
+  <div class="card" style="background:var(--verde-cl)"><h3>¿Prefieres que te ayude una persona?</h3><p class="small mb">Un asesor ve tu historial y te guía paso a paso.</p>
+    <button class="btn" onclick="${code?`abrirChat('${code}')`:'hablarAsesor()'}">💬 Hablar con un asesor</button>
+    ${code?`<button class="btn sec mt" onclick="pedirLlamada('${code}')">${ICON.phone} Que me llamen</button>`:''}</div>
+  <h2>Soluciones según tu problema</h2>
+  ${Object.keys(GUIAS).filter(t=>t!=='Orientación / ayuda con la app'&&t!=='Otro inconveniente').map(t=>`<details class="card" style="padding:12px 14px"><summary style="font-weight:700;font-size:15px;cursor:pointer">${esc(t)}</summary><ol style="margin:8px 0 0;padding-left:20px;font-size:14px">${GUIAS[t].map(g=>`<li style="margin-bottom:4px">${g}</li>`).join('')}</ol><p class="small muted" style="margin-top:6px">Tiempo estimado: ${TIPOS[t].sla<24?TIPOS[t].sla+' h':Math.round(TIPOS[t].sla/24)+' día(s)'} · ${esc(TIPOS[t].area)}</p></details>`).join('')}
+  </main>`+bottomNav('home');
+};
+
 /* Avisos y perfil */
 V.notifs=()=>{
   const html=topbar('Avisos','',{back:true,noBell:true})+`<main>${LOC.notifs.map(n=>`<div class="card tap" onclick="openCase('${n.code}')" style="${n.read?'':'border-left:4px solid var(--verde)'}"><p class="small muted">${fmtFecha(n.t)} · <span class="code">${n.code}</span></p><p style="font-size:14px">${esc(n.txt)}</p></div>`).join('')||'<div class="empty">No tienes avisos</div>'}</main>`+bottomNav('home');
@@ -318,6 +408,7 @@ V.notifs=()=>{
 V.profile=()=>topbar('Perfil','')+`<main>
   <div class="card row"><div style="width:56px;height:56px;border-radius:50%;background:var(--verde-cl);color:var(--verde-osc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px">${esc(iniciales())}</div><div><b>${esc(nombre())}</b><div class="muted small">Cliente Interbank Conecta</div></div></div>
   <div class="card"><h3>Mi resumen</h3><p class="small">Pasaportes creados: <b>${misCasos().length}</b></p><p class="small">Casos solucionados: <b>${misCasos().filter(c=>c.estado==='solucionado').length}</b></p><p class="small">Consultas repetidas: <b style="color:var(--verde-osc)">0</b></p></div>
+  <div class="card"><div class="row between"><div><h3 style="margin:0">🔔 Notificaciones del celular</h3><p class="small muted" style="margin:2px 0 0">Avances, respuestas y retrasos de tus casos</p></div>${LOC.push?'<span class="badge b-verde">Activadas</span>':`<button class="btn sm" style="width:auto" onclick="activarPush()">Activar</button>`}</div></div>
   <div class="card"><h3>Avisos</h3>${['Notificación en la app','Correo electrónico','SMS'].map((p,i)=>`<div class="row between" style="padding:8px 0"><span style="font-size:14px">${p}</span><input type="checkbox" ${i<2?'checked':''} style="width:24px;height:24px;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--verde)"></div>`).join('')}</div>
   <button class="btn gris" onclick="borrarMias()">Borrar mis solicitudes</button>
   <button class="btn sec mt" onclick="salir()">${ICON.logout} Salir</button></main>`+bottomNav('profile');
